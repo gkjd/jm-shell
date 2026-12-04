@@ -1,0 +1,45 @@
+name: Build JM Shell APK
+
+on:
+  push:
+    branches: [ master, main ]
+  workflow_dispatch:
+
+env:
+  KEYSTORE_PASSWORD: dshbuild
+  KEY_ALIAS: key
+  KEY_PASSWORD: dshbuild
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Generate keystore
+        run: |
+          keytool -genkey -v -keystore keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias key -storepass dshbuild -keypass dshbuild -dname "CN=DSH Build, OU=Dev, O=DSH, L=CN, S=CN, C=CN"
+
+      - name: Build release APK
+        run: gradle assembleRelease --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: jm-shell-apk
+          path: app/build/outputs/apk/release/*.apk
+          retention-days: 7

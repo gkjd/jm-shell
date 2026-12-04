@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.application'
+}
+
+def ksFile = rootProject.file('keystore.jks')
+def hasKs = ksFile.exists()
+
+android {
+    namespace 'app.jmweb'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'app.jmweb'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        if (hasKs) {
+            release {
+                storeFile ksFile
+                storePassword System.getenv('KEYSTORE_PASSWORD') ?: 'dshbuild'
+                keyAlias System.getenv('KEY_ALIAS') ?: 'key'
+                keyPassword System.getenv('KEY_PASSWORD') ?: 'dshbuild'
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (hasKs) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
