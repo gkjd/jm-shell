@@ -24,6 +24,12 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # 默认会装 'tools'，该包已从 SDK 仓库移除 → 会报 Failed to find package 'tools'
+          packages: 'platform-tools'
+
+      - name: Install SDK platform
+        run: sdkmanager --install "platforms;android-34" "build-tools;34.0.0" | tail -3
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
